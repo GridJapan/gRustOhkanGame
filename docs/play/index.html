@@ -69,6 +69,8 @@
     if (e.data && e.data.type === "ohkan-mute") {
       setMuted(!!e.data.muted);
       gameCanvas.focus({ preventScroll: true });
+      // 埋め込み元に、今の音の状態を返す（確かめる用）
+      if (e.source) e.source.postMessage({ type: "ohkan-mute-state", muted, states: audioContexts.map((c) => c.state) }, "*");
     }
   });
 </script>
