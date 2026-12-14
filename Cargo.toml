@@ -1,0 +1,11 @@
+[package]
+name = "RustOhkanGame"
+version = "0.1.0"
+authors = ["tobisako <tobisako@gmail.com>"]
+edition = "2021"
+
+[dependencies]
+macroquad = { version = "0.4", features = ["audio"] }
+
+[patch.crates-io]
+miniquad = { path = "vendor/miniquad" }

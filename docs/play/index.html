@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OhkanGame（Rust → WebAssembly）</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  /* ゲームは 600×1200 の座標で描く。キャンバスはその大きさのまま、枠に合わせて縮める */
+  #stage { position: absolute; left: 50%; top: 0; width: 600px; height: 1200px; transform-origin: top center; }
+  #glcanvas { display: block; width: 600px; height: 1200px; outline: none; }
+  #start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           gap: 12px; background: #111; color: #fff; font: bold 20px sans-serif; cursor: pointer; text-align: center; }
+  #start img { width: 96px; }
+  #start small { font-weight: normal; font-size: 14px; color: #bbb; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="glcanvas" tabindex="1"></canvas></div>
+<div id="start">
+  <img src="assets/img/g_ohkan.png" alt="">
+  <div>クリックでゲームを読み込む</div>
+  <small>← → で移動　Space で開始　（約 7MB）</small>
+</div>
+<script>
+  const stage = document.getElementById("stage");
+  const gameCanvas = document.getElementById("glcanvas");
+  // ライブラリが読み込み時にキャンバスへフォーカスを当てる。そのとき記事のページがスクロールしないようにする
+  const focusOrig = HTMLElement.prototype.focus;
+  gameCanvas.focus = () => focusOrig.call(gameCanvas, { preventScroll: true });
+  function fit() {
+    const s = Math.min(innerWidth / 600, innerHeight / 1200);
+    stage.style.transform = `translateX(-50%) scale(${s})`;
+  }
+  addEventListener("resize", fit);
+  fit();
+  document.getElementById("start").addEventListener("click", (e) => {
+    e.currentTarget.remove();
+    const js = document.createElement("script");
+    js.src = "mq_js_bundle.js";
+    js.onload = () => { load("ohkan.wasm"); gameCanvas.focus({ preventScroll: true }); };
+    document.body.appendChild(js);
+  });
+  // 枠の中をクリックしたら、キー入力がゲームに届くようにする
+  document.addEventListener("pointerdown", () => gameCanvas.focus({ preventScroll: true }));
+</script>
+</body>
+</html>
