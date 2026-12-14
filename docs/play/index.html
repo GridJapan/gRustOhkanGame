@@ -14,7 +14,7 @@
   #start img { width: 96px; }
   #start small { font-weight: normal; font-size: 14px; color: #bbb; }
   #sound { position: absolute; top: 8px; right: 8px; padding: 4px 10px; font: bold 13px sans-serif; color: #fff;
-           background: rgba(0,0,0,.6); border: 1px solid #fff; border-radius: 6px; pointer-events: none; }
+           background: rgba(0,0,0,.6); border: 1px solid #fff; border-radius: 6px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -24,7 +24,7 @@
   <div>クリックでゲームを読み込む</div>
   <small>← → で移動　Space で開始　↑ で音の ON / OFF　（約 11MB）</small>
 </div>
-<div id="sound">音：ON（↑）</div>
+<button id="sound" type="button">音：ON（↑）</button>
 <script>
   const stage = document.getElementById("stage");
   const gameCanvas = document.getElementById("glcanvas");
@@ -70,6 +70,8 @@
     soundLabel.textContent = m ? "音：OFF（↑）" : "音：ON（↑）";
     for (const c of audioContexts) m ? c.suspend() : BaseAudioContext.prototype.resume.call(c);
   }
+  // 右上のボタンを押しても、音の ON / OFF を切り替える
+  soundLabel.addEventListener("click", (e) => { e.stopPropagation(); setMuted(!muted); gameCanvas.focus({ preventScroll: true }); });
   // ↑ キーで音の ON / OFF を切り替える
   document.addEventListener("keydown", (e) => {
     if (e.code === "ArrowUp" && !e.repeat) { e.preventDefault(); setMuted(!muted); }
