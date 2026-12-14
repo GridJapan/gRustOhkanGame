@@ -43,6 +43,34 @@
   });
   // 枠の中をクリックしたら、キー入力がゲームに届くようにする
   document.addEventListener("pointerdown", () => gameCanvas.focus({ preventScroll: true }));
+  // 音の ON / OFF。埋め込み元（CodePen のペンなど）から postMessage で { type: "ohkan-mute", muted: true/false } を受け取る
+  // ライブラリが作る AudioContext を控えておき、止めるときは suspend、戻すときは resume する
+  const audioContexts = [];
+  let muted = false;
+  const BaseAudioContext = window.AudioContext || window.webkitAudioContext;
+  if (BaseAudioContext) {
+    class TrackedAudioContext extends BaseAudioContext {
+      constructor(...args) {
+        super(...args);
+        audioContexts.push(this);
+        if (muted) super.suspend();
+      }
+      // 音を止めている間は、ライブラリが resume を呼んでも鳴らさない
+      resume() { return muted ? Promise.resolve() : super.resume(); }
+    }
+    window.AudioContext = TrackedAudioContext;
+    window.webkitAudioContext = TrackedAudioContext;
+  }
+  function setMuted(m) {
+    muted = m;
+    for (const c of audioContexts) m ? c.suspend() : BaseAudioContext.prototype.resume.call(c);
+  }
+  addEventListener("message", (e) => {
+    if (e.data && e.data.type === "ohkan-mute") {
+      setMuted(!!e.data.muted);
+      gameCanvas.focus({ preventScroll: true });
+    }
+  });
 </script>
 </body>
 </html>
